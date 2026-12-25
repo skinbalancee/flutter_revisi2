@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "400471819673",
+    "project_id": "skinbalance-b8152",
+    "storage_bucket": "skinbalance-b8152.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:400471819673:android:94adfb868aaa2e903fbf08",
+        "android_client_info": {
+          "package_name": "id.ac.harkatnegeri.skinbalance"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "400471819673-o314i0dp1qr7jtphn0som6kgoptagrth.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "id.ac.harkatnegeri.skinbalance",
+            "certificate_hash": "97c3f74157fb92ffcddc436a548b24e17c2afbc8"
+          }
+        },
+        {
+          "client_id": "400471819673-b85b2i2ggmcqfgsmq3mn6scptn7r9ani.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA0fITKk6AEAYth_cneaSXOLCo3i6VTKmU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "400471819673-b85b2i2ggmcqfgsmq3mn6scptn7r9ani.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
