@@ -285,13 +285,14 @@ class AppSession {
   }
 
   ScanRecord addScan({
+    String? id,
     required String skinType,
     required List<String> problems,
     int? age,
     String? imagePath,
   }) {
     final record = ScanRecord(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id: id ?? DateTime.now().microsecondsSinceEpoch.toString(),
       date: DateTime.now(),
       skinType: skinType,
       problems: problems,
@@ -300,5 +301,9 @@ class AppSession {
     );
     _scans.insert(0, record);
     return record;
+  }
+
+  void removeScanLocal(String id) {
+    _scans.removeWhere((s) => s.id == id);
   }
 }

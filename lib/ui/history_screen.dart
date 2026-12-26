@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'api.dart';
 import 'app_session.dart';
 import 'app_theme.dart';
 import 'age_input_sheet.dart';
@@ -24,6 +25,75 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
+  String? _deletingId;
+
+  final _uuidRegex = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
+
+  Future<void> _confirmDelete(ScanRecord r) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          'Hapus riwayat scan?',
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+        ),
+        content: Text(
+          'Hasil scan tanggal ${formatTanggal(r.date)} beserta fotonya akan dihapus permanen.',
+          style: TextStyle(fontSize: 13.5, color: AppColors.inkSoft, height: 1.4),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text('Batal', style: TextStyle(color: AppColors.inkSoft)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.redAccent,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text('Hapus', style: TextStyle(fontWeight: FontWeight.w700)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true || !mounted) return;
+
+    setState(() => _deletingId = r.id);
+    try {
+      if (_uuidRegex.hasMatch(r.id)) {
+        await Api.send('DELETE', '/scans/${r.id}');
+        await AppSession.instance.loadHistory();
+      } else {
+        AppSession.instance.removeScanLocal(r.id);
+        await AppSession.instance.loadHistory();
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Riwayat scan berhasil dihapus')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e is ApiException ? e.message : 'Gagal menghapus riwayat scan',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _deletingId = null);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final scans = AppSession.instance.scans;
@@ -55,7 +125,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           color: Colors.white.withValues(alpha: 0.6),
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: Icon(Icons.history_rounded, color: AppColors.coral),
+                        child:
+                            Icon(Icons.history_rounded, color: AppColors.coral),
                       ),
                       SizedBox(width: 14),
                       Expanded(
@@ -89,13 +160,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Widget _buildScanCard(ScanRecord r) {
+    final isDeleting = _deletingId == r.id;
+
     return SoftCard(
       radius: 20,
       padding: EdgeInsets.all(14),
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => SkinAnalysisScreen(record: r)),
-      ),
+      onTap: isDeleting
+          ? null
+          : () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => SkinAnalysisScreen(record: r)),
+              ).then((_) {
+                if (mounted) setState(() {});
+              }),
       child: Row(
         children: [
           ScanThumb(imagePath: r.imagePath, size: 60),
@@ -131,6 +208,26 @@ class _HistoryScreenState extends State<HistoryScreen> {
               ],
             ),
           ),
+          if (isDeleting)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 10),
+              child: SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.coral,
+                ),
+              ),
+            )
+          else
+            IconButton(
+              onPressed: () => _confirmDelete(r),
+              icon: Icon(Icons.delete_outline_rounded,
+                  color: Colors.redAccent, size: 22),
+              tooltip: 'Hapus scan',
+              visualDensity: VisualDensity.compact,
+            ),
           Icon(Icons.chevron_right_rounded, color: AppColors.inkSoft),
         ],
       ),
